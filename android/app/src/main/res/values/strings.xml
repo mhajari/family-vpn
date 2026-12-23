@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Family VPN</string>
+    <string name="empty" translatable="false"></string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="paste">Paste link</string>
+    <string name="paste_new">Paste a new link</string>
+    <string name="link_saved">Link saved</string>
+    <string name="link_bad">This link is not complete. Copy the whole link and try again.</string>
+    <string name="no_link">Add your link</string>
+    <string name="no_link_hint">Copy the link that was sent to you, then press the button.</string>
+    <string name="off">Not connected</string>
+    <string name="off_hint">Press the button to start.</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connected">Connected</string>
+    <string name="connected_hint">You can leave the app now.</string>
+    <string name="unreachable">Could not reach home</string>
+    <string name="unreachable_hint">The computer at home may be off, or the network may be blocking it. Disconnect and try again later.</string>
+    <string name="unreachable_off_hint">The computer at home may be off, or the network may be blocking it. Try again in a little while.</string>
+    <string name="used">This link was already used</string>
+    <string name="used_hint">Each link works on one phone only. Ask the person who sent it for a new link.</string>
+    <string name="failed">Could not start</string>
+    <string name="failed_hint">Press the button again. If it still fails, ask for a new link.</string>
+    <string name="notification">On. Tap to open.</string>
+</resources>

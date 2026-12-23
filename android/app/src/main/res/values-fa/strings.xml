@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Family VPN</string>
+    <string name="connect">وصل شو</string>
+    <string name="disconnect">قطع کن</string>
+    <string name="paste">چسباندن لینک</string>
+    <string name="paste_new">چسباندن لینک جدید</string>
+    <string name="link_saved">لینک ذخیره شد</string>
+    <string name="link_bad">این لینک کامل نیست. کل لینک را کپی کنید و دوباره امتحان کنید.</string>
+    <string name="no_link">لینک خود را وارد کنید</string>
+    <string name="no_link_hint">لینکی را که برایتان فرستاده شده کپی کنید و بعد دکمه را بزنید.</string>
+    <string name="off">وصل نیست</string>
+    <string name="off_hint">برای شروع دکمه را بزنید.</string>
+    <string name="connecting">در حال اتصال…</string>
+    <string name="connected">وصل شد</string>
+    <string name="connected_hint">حالا می‌توانید از برنامه خارج شوید.</string>
+    <string name="unreachable">ارتباط با خانه برقرار نشد</string>
+    <string name="unreachable_hint">شاید کامپیوتر خانه خاموش باشد یا شبکه آن را مسدود کرده باشد. قطع کنید و بعداً دوباره امتحان کنید.</string>
+    <string name="unreachable_off_hint">شاید کامپیوتر خانه خاموش باشد یا شبکه آن را مسدود کرده باشد. کمی بعد دوباره امتحان کنید.</string>
+    <string name="used">این لینک قبلاً استفاده شده</string>
+    <string name="used_hint">هر لینک فقط روی یک گوشی کار می‌کند. از کسی که لینک را فرستاده یک لینک جدید بخواهید.</string>
+    <string name="failed">شروع نشد</string>
+    <string name="failed_hint">دوباره دکمه را بزنید. اگر باز هم نشد، لینک جدید بخواهید.</string>
+    <string name="notification">روشن است. برای باز کردن بزنید.</string>
+</resources>
