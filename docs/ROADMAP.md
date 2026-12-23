@@ -6,8 +6,11 @@ Tracking issue: #1. Each item links to its GitHub issue.
 - [x] Windows server and control panel that anyone can set up (#2)
 - [x] Android app in English and Persian, built from source on GitHub (#3)
 
+## v1.1: easy to install
+- [x] One-click installer for Windows (#7)
+- [x] Start the server with Windows automatically (#4)
+
 ## Next
-- [ ] Start the server with Windows automatically (#4)
 - [ ] Control panel in Persian (#5)
 
 ## How we work

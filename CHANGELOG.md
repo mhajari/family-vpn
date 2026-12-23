@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1 (unreleased)
+
+### Added
+- `Install.cmd` sets up everything on a Windows PC, and updates it when opened again. It replaces `setup-admin.ps1` (#7)
+- The server runs without a window and starts with Windows (#4)
+- `Uninstall.cmd` removes the server and keeps your people and keys (#7)
+- GitHub tests installing, updating and removing on Windows for every change (#7)
+
 ## 1.0 (unreleased)
 
 ### Added

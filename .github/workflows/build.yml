@@ -19,6 +19,30 @@ jobs:
       - run: node --check server.js && node --test
         working-directory: server
 
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: .\setup\install.ps1 -Quiet -Address vpn.example.com
+      - name: Use the panel like a person would
+        run: .\setup\test-install.ps1
+      - name: Install again, which must keep the people
+        run: |
+          .\setup\install.ps1 -Quiet
+          if ($LASTEXITCODE) { exit 1 }
+          .\setup\test-install.ps1 -Again
+      - name: Uninstall
+        run: |
+          .\setup\install.ps1 -Quiet -Uninstall
+          if ($LASTEXITCODE) { exit 1 }
+          if (Get-ScheduledTask 'Family VPN' -ErrorAction SilentlyContinue) { throw 'The task is still there' }
+          if (Get-NetFirewallRule -DisplayName 'Family VPN server' -ErrorAction SilentlyContinue) { throw 'The firewall rule is still there' }
+          if (Get-NetTCPConnection -LocalPort 443, 8088 -State Listen -ErrorAction SilentlyContinue) { throw 'The server is still running' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\FamilyVPN\data\state.json")) { throw 'The people were deleted' }
+
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 40
