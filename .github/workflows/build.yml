@@ -1,0 +1,63 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node --check server.js && node --test
+        working-directory: server
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { shell: 'bash -eo pipefail {0}' } }
+    env:
+      XRAY: v1.260327.1-0.20261222153708-cb0b20ee851d # Xray 26.12.22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.27', cache: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build the engine
+        working-directory: android/engine
+        run: |
+          go mod init home.family.vpn/engine
+          go get "github.com/xtls/xray-core@$XRAY"
+          go get -tool golang.org/x/mobile/cmd/gobind@latest
+          go mod tidy
+          go vet .
+          go install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+          export PATH="$PATH:$(go env GOPATH)/bin" ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          gomobile init
+          mkdir -p ../app/libs
+          gomobile bind -target android/arm64,android/arm,android/amd64 -androidapi 24 -javapkg home.family.vpn -trimpath \
+            -ldflags="-checklinkname=0 -s -w -buildid= -extldflags=-Wl,-z,max-page-size=16384" -o ../app/libs/engine.aar .
+      - name: Test and build the app
+        working-directory: android
+        run: gradle --no-daemon testReleaseUnitTest assembleRelease
+      - name: Collect the unsigned app
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/family-vpn-unsigned.apk
+          cp "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/lib/apksigner.jar" out/
+          cp android/engine/go.mod android/engine/go.sum out/
+          (cd out && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: family-vpn-unsigned
+          path: out/
