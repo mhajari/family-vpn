@@ -1,0 +1,18 @@
+# Private: keys, links, people, usage and the panel password
+server/data/
+android/signing/
+link.txt
+*.jks
+*.keystore
+*.pass
+.env
+
+# Downloads and builds
+server/bin/
+android/build-output/
+android/app/libs/
+.gradle/
+build/
+local.properties
+*.apk
+*.idsig
