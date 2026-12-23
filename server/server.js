@@ -24,7 +24,7 @@ function writeJson(f, v) {
 }
 
 // ---------- settings ----------
-// Written by setup-admin.ps1. See settings.example.json.
+// Written by the installer. See settings.example.json.
 // With homeGateway and homeMac set, the VPN runs only while this computer is on that network. Leave both empty to run anywhere.
 const settings = readJson(F.settings, {});
 const HOME = { gateway: settings.homeGateway || '', mac: String(settings.homeMac || '').toLowerCase().replace(/:/g, '-') };
@@ -38,7 +38,7 @@ const newList = () => ({ mode: 'list', presets: ['basics'], custom: [] });
 
 function createState() {
   if (!settings.address || !settings.sni) {
-    console.error('Run setup-admin.ps1 first, or copy settings.example.json to data/settings.json and fill it in.');
+    console.error('Open Install.cmd first, or copy settings.example.json to data/settings.json and fill it in.');
     process.exit(1);
   }
   const out = execFileSync(XRAY, ['x25519'], { encoding: 'utf8', windowsHide: true });

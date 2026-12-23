@@ -2,7 +2,7 @@
 
 Run a small VPN for your family from a Windows PC at home. Each person gets one link and one simple Android app. You decide which apps and websites open through it.
 
-- **Server and control panel** (`server/`): starts [Xray](https://github.com/XTLS/Xray-core) (VLESS with REALITY) and serves a local web panel. Plain Node.js with no packages to install.
+- **Server and control panel** (`server/`): starts [Xray](https://github.com/XTLS/Xray-core) (VLESS with REALITY) and serves a local web panel. Plain Node.js without extra packages. One installer sets it all up.
 - **Android app** (`android/`): paste a link once, then press Connect. English and Persian, no ads, accounts or tracking.
 
 Instructions for the people who use the app: [English](docs/guide.md), [فارسی](docs/guide.fa.md) · Plan: [docs/ROADMAP.md](docs/ROADMAP.md) · Changes: [CHANGELOG.md](CHANGELOG.md)
@@ -21,35 +21,34 @@ The panel opens only on the server computer itself and needs a password. The VPN
 
 - **Using or running a VPN is restricted in some countries.** Check the law where you and your family live. Traffic leaves from your home connection, so it looks like yours.
 - No protocol is certain to get through every network. Try it with one person first.
-- You need a Windows 10 or 11 PC that stays on, [Node.js](https://nodejs.org) 22 or newer, and a **public IPv4 address** from your internet provider. If your router's WAN address starts with `100.64` to `100.127`, `10.`, `172.16` to `172.31`, or `192.168.`, you don't have one; ask your provider for it.
+- You need a Windows 10 or 11 PC that stays on, and a **public IPv4 address** from your internet provider. If your router's WAN address starts with `100.64` to `100.127`, `10.`, `172.16` to `172.31`, or `192.168.`, you don't have one; ask your provider for it.
 
-## 1. Prepare your router
+## 1. Install the server
 
-1. Turn on DDNS, so your home keeps one name when its address changes.
-2. Reserve a fixed local address for the server PC.
-3. Forward TCP port 443 to that address.
+1. On the PC, connected to your home network, press **Code → Download ZIP** at the top of this page.
+2. Right-click the ZIP file, choose **Extract All**, and open the new folder.
+3. Double-click **Install.cmd**. If Windows warns about an unknown publisher, choose **More info → Run anyway**, then allow the permission question.
 
-## 2. Set up the server
+The installer asks whether you are at home and for your DDNS name, if your router has one. It does the rest: it downloads Node.js and Xray from their official pages and checks them, makes your private keys, opens port 443 on private networks, keeps the PC awake while plugged in (also with the lid closed), and starts the server now and every time Windows starts.
 
-1. Download this repository to the PC and connect to your home network.
-2. Open PowerShell **as administrator** in the `server` folder and run:
+You can delete the downloaded folder afterwards.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\setup-admin.ps1
-   ```
+## 2. Set up your router
 
-   It asks for your DDNS name and a website to look like, downloads Xray and checks its checksum, opens port 443 on private networks, and keeps the PC awake while plugged in, also with the lid closed.
-3. Start the server from a normal window:
+No program can safely do this part for you. The installer shows the exact addresses to use.
 
-   ```powershell
-   node server.js
-   ```
+1. Reserve a fixed local address for the PC (DHCP reservation).
+2. Forward TCP port 443 to that address (port forwarding).
+3. Turn on DDNS if your router has it, so your home keeps one name when its address changes. Without it, everyone's link stops working when the address changes. You can type the new name in the panel later, then send everyone their link again.
 
-4. Open <http://127.0.0.1:8088>, choose a password, tick the allowed apps, and add a person.
+Then open **Family VPN** on your desktop, choose a password, tick the allowed apps, and add a person.
 
-To start it with Windows, make a task in Task Scheduler that runs `node server.js` in the `server` folder when you log on.
+### Update, stop or remove
 
-Everything private is stored in `server/data`, which git ignores. The DDNS name can be changed later in the panel. For the other settings, see [settings.example.json](server/settings.example.json). To reset a forgotten panel password, delete `server/data/auth.json` and restart.
+- **Update:** download the new version and open **Install.cmd** again. People, links and settings stay. Everyone is disconnected for a moment.
+- **Turn off automatic start:** open Task Scheduler and disable the task **Family VPN**.
+- **Remove:** open **Uninstall.cmd**. Your people and keys stay in `%LOCALAPPDATA%\FamilyVPN\data` until you delete that folder.
+- **Forgot the panel password:** delete `auth.json` in that folder and restart the PC.
 
 ## 3. Make the Android app
 
@@ -71,14 +70,14 @@ Only this app works with the links. Other VPN apps can't do the first-use regist
 
 | Problem | Check |
 | --- | --- |
-| Panel says it is off because of the home network | The PC must be on the network where you ran the setup. New router? Delete `server/data/settings.json` and run the setup again. |
+| Panel says it is off because of the home network | The PC must be on the network where you installed it. New router? Open **Install.cmd** again. |
 | Works at home but not outside | Port forwarding, the public IPv4 address, and the DDNS name |
 | Works outside but not at home | Some routers can't reach their own public address from inside. Test with mobile data. |
 | An app only partly opens | Turn on recent sites for a moment and add the blocked addresses |
 
 ## Never publish
 
-`server/data`, `android/signing`, personal links, or screenshots of the panel. They hold your keys, home address and people's names.
+`%LOCALAPPDATA%\FamilyVPN\data`, `server/data`, `android/signing`, personal links, or screenshots of the panel. They hold your keys, home address and people's names.
 
 ## License
 

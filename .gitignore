@@ -8,7 +8,6 @@ link.txt
 .env
 
 # Downloads and builds
-server/bin/
 android/build-output/
 android/app/libs/
 .gradle/
@@ -16,3 +15,4 @@ build/
 local.properties
 *.apk
 *.idsig
+server/bin/
