@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family VPN</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f4;--card:#fff;--text:#1d2320;--dim:#616b65;--line:#dde1dd;--go:#1c6b4a;--bad:#ad3324}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--card:#1d2320;--text:#e8ece9;--dim:#9ba69f;--line:#323a35;--go:#6cc79c;--bad:#f08b7c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:18px}
+p{margin:4px 0 12px;color:var(--dim)}
+.ok{color:var(--go);font-weight:600}.no{color:var(--bad);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.person{border-top:1px solid var(--line);padding:12px 0}.person b{font-size:16px}
+.grow{flex:1 1 200px}.dim{color:var(--dim)}
+button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+button{cursor:pointer}button:hover{border-color:var(--dim)}
+button.main{background:var(--go);border-color:var(--go);color:var(--card);font-weight:600}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+select option{background:var(--card)}
+textarea{width:100%;min-height:90px}
+input[type=number]{width:90px}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 16px;margin:10px 0 14px}
+label{display:flex;gap:8px;align-items:flex-start}label input{margin-top:5px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px 5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+:root{--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac;--c5:#008a17;--c6:#6a4ce2;--c7:#ec4647;--c-1:#8b938e}
+@media(prefers-color-scheme:dark){:root{--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b;--c5:#0aac23;--c6:#9887ef;--c7:#eb6263}}
+#total{font-size:32px;font-weight:600;line-height:1.2;margin-top:14px}
+#plot{position:relative;margin-top:10px}#plot svg{display:block;width:100%;height:250px;touch-action:pan-y}
+#plot text{fill:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+#plot .grid{stroke:var(--line);stroke-width:1}#plot .band{fill:var(--text);opacity:0}#plot .band.on{opacity:.06}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px;box-shadow:0 4px 14px #0002;font-size:13px;white-space:nowrap}
+#tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px}#tip b{min-width:62px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}#legend span{display:flex;gap:6px;align-items:center}#legend i{width:10px;height:10px;border-radius:3px}
+#tableBox{margin-top:12px}#tableBox div{overflow-x:auto;max-height:320px}#tableBox td,#tableBox th{white-space:nowrap;padding-right:18px;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:var(--dim)}
+#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="door" hidden>
+<h1>Family VPN</h1>
+<section style="max-width:420px">
+  <h2 id="doorTitle"></h2><p id="doorHelp"></p>
+  <form id="doorForm" style="display:grid;gap:10px">
+    <input type="password" id="pw" aria-label="Password" placeholder="Password" required>
+    <input type="password" id="pw2" aria-label="Password again" placeholder="Password again" autocomplete="new-password">
+    <button class="main" id="doorGo"></button>
+  </form>
+</section>
+</main>
+<main id="panel" hidden>
+<div class="row"><h1 class="grow">Family VPN</h1><button id="change">Change password</button><button id="logout">Sign out</button></div>
+<div id="status" role="status"></div>
+
+<section>
+  <h2>People</h2>
+  <p>Each link works once and then locks to the first phone that uses it. When someone changes their phone, use New link.</p>
+  <form class="row" id="add"><input class="grow" id="name" aria-label="Name" placeholder="Name" maxlength="40" required><button class="main">Add person</button></form>
+  <div id="people" style="margin-top:14px"></div>
+</section>
+
+<section>
+  <h2>Downloads over time</h2>
+  <p id="since"></p>
+  <div class="row">
+    <select id="range" aria-label="Period"><option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option></select>
+    <select id="person" aria-label="Person"></select>
+  </div>
+  <div id="total"></div>
+  <div id="totalNote" class="dim"></div>
+  <div id="plot"><svg id="chart" tabindex="0" role="img"></svg><div id="tip" hidden></div></div>
+  <div id="legend"></div>
+  <details id="tableBox"><summary>Show as a table</summary><div><table id="table"></table></div></details>
+</section>
+
+<section>
+  <h2>Allowed apps and websites</h2>
+  <p>Everything you don't allow here is blocked through the VPN.</p>
+  <div class="row"><label for="who" style="align-items:center">List for</label><select id="who"></select></div>
+  <div id="own" style="margin-top:10px"><label><input type="checkbox" id="useOwn"> Give this person their own list</label></div>
+  <div id="editor">
+    <div style="margin-top:10px"><label><input type="checkbox" id="all"> Allow everything (no limits)</label></div>
+    <div id="limits">
+      <div class="ticks" id="ticks"></div>
+      <label for="custom">Other websites, one per line</label>
+      <textarea id="custom" placeholder="example.com" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="main" id="save">Save list</button><span class="dim" id="dirty" hidden>Not saved yet</span></div>
+</section>
+
+<section>
+  <h2>Recent sites</h2>
+  <p>Off by default. Turn it on to find out which addresses an app needs, and tell your family first. The list is never saved to disk and clears when you turn it off. Some apps, like Telegram and WhatsApp, connect by number only, so you see the app and its number.</p>
+  <label><input type="checkbox" id="show"> Show recent sites</label>
+  <div id="sites"></div>
+</section>
+
+<section>
+  <h2>Home address in the links</h2>
+  <p>Use your router's DDNS name so the links keep working when your address changes. After a change, send everyone their link again.</p>
+  <form class="row" id="hostForm"><input class="grow" id="host" aria-label="Home address" required><button>Save address</button></form>
+</section>
+</main>
+<div id="msg" role="alert" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, dirty = false, timer, active = true, doorMode = '';
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { active = true; });
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const say = (t) => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('msg').hidden = true, 3500); };
+const size = (b) => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed(1) + ' MB';
+const rate = (b) => (b * 8 / 1e6).toFixed(1) + ' Mbps';
+
+async function call(name, body) {
+  try {
+    const r = await fetch('/api/' + name, { method: body ? 'POST' : 'GET', headers: { 'X-Panel': '1', 'X-Active': active ? '1' : '0' }, body: body && JSON.stringify(body) });
+    active = false;
+    const j = await r.json();
+    if (r.status === 401 && 'needsPassword' in j) { showDoor(j.needsPassword ? 'new' : 'login'); return false; }
+    if (!r.ok) throw new Error(j.error);
+    if (doorMode === 'change') return true;
+    showDoor(''); S = j; draw(); return true;
+  } catch (e) {
+    if (body) say(e.message);
+    else if (!doorMode) { $('panel').hidden = false; $('status').className = 'no'; $('status').textContent = 'The VPN program is not running on this laptop.'; }
+    return false;
+  }
+}
+
+function showDoor(mode) {
+  if (mode === doorMode && !(mode ? $('door') : $('panel')).hidden) return;
+  doorMode = mode;
+  $('door').hidden = !mode; $('panel').hidden = !!mode;
+  if (!mode) return;
+  const fresh = mode !== 'login';
+  $('doorTitle').textContent = mode === 'new' ? 'Choose a password' : mode === 'change' ? 'Change password' : 'Sign in';
+  $('doorHelp').textContent = fresh ? 'Use at least 10 characters. Only you should know it.' : 'Type your panel password.';
+  $('doorGo').textContent = fresh ? 'Save password' : 'Sign in';
+  $('pw').autocomplete = fresh ? 'new-password' : 'current-password';
+  $('pw2').hidden = !fresh; $('pw2').required = fresh;
+  $('pw').value = $('pw2').value = ''; $('pw').focus();
+}
+$('doorForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const fresh = doorMode !== 'login';
+  if (fresh && $('pw').value !== $('pw2').value) return say('The two passwords are different');
+  const r = await fetch('/api/' + (fresh ? 'setPassword' : 'login'), { method: 'POST', headers: { 'X-Panel': '1' }, body: JSON.stringify({ password: $('pw').value }) });
+  if (!r.ok) { $('pw').select(); return say((await r.json()).error); }
+  $('pw').value = $('pw2').value = ''; doorMode = 'login'; call('state').then(loadHistory);
+};
+$('change').onclick = () => showDoor('change');
+$('logout').onclick = async () => { await fetch('/api/logout', { method: 'POST', headers: { 'X-Panel': '1' }, body: '{}' }); S = null; call('state'); };
+
+function draw() {
+  const st = $('status');
+  st.className = S.running ? 'ok' : 'no';
+  st.textContent = S.running ? 'Running' : !S.users.length ? 'Add a person to start the VPN' : !S.atHome ? 'Off, because this laptop is not on the home network' : 'Not running. ' + S.lastError;
+
+  if (!$('people').contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') {
+    $('people').replaceChildren(...S.users.map((u) => {
+      const limit = el('input', { type: 'number', min: 0, step: 'any', value: u.limitGB || '', placeholder: 'none', ariaLabel: 'Monthly limit in GB for ' + u.name });
+      limit.onchange = () => { limit.blur(); call('setLimit', { id: u.id, limitGB: Number(limit.value) || 0 }); };
+      const b = (text, fn) => el('button', { textContent: text, onclick: fn });
+      const status = !u.enabled ? 'Paused' : u.over ? 'Monthly limit reached' : `Down ${rate(u.speed.down)}, up ${rate(u.speed.up)}`;
+      return el('div', { className: 'person' },
+        el('div', { className: 'row' }, el('b', { className: 'grow', textContent: u.name }),
+          el('span', { className: 'dim', textContent: `${size(u.used)} this month. ${status}` })),
+        el('div', { className: 'dim', textContent: u.device ? `Locked to ${u.device.name} since ${new Date(u.device.at).toLocaleString()}` : 'Waiting for the first phone' }),
+        el('div', { className: 'row', style: 'margin-top:8px' },
+          ...(u.link ? [b('Copy link', async () => { await navigator.clipboard.writeText(u.link); say('Link copied'); })] : []),
+          b(u.enabled ? 'Pause' : 'Resume', () => call('setEnabled', { id: u.id, enabled: !u.enabled })),
+          b('New link', () => confirm(`Make a new link for ${u.name}? Their current phone is disconnected and must be set up again.`) && call('newLink', { id: u.id })),
+          b('Delete', () => confirm(`Delete ${u.name}? Their link stops working.`) && call('deleteUser', { id: u.id })),
+          el('label', { style: 'align-items:center' }, 'Monthly limit, GB', limit)));
+    }));
+  }
+
+  const who = $('who').value;
+  if (document.activeElement !== $('who')) {
+    $('who').replaceChildren(el('option', { value: '', textContent: 'Everyone' }), ...S.users.map((u) => el('option', { value: u.id, textContent: u.name + (u.list ? ' (own list)' : '') })));
+    $('who').value = S.users.some((u) => u.id === who) ? who : '';
+  }
+  if (!dirty) fillList();
+  $('show').checked = S.showSites;
+  $('sites').replaceChildren(...(!S.showSites ? [] : !S.sites.length ? [el('p', { textContent: 'Nothing yet.' })] : [el('table', {},
+    el('tr', {}, ...['Person', 'App', 'Website or address', 'Result', 'Times'].map((t) => el('th', { textContent: t }))),
+    ...S.sites.map((s) => el('tr', {}, el('td', { textContent: s.person }), el('td', { textContent: s.app || '–' }), el('td', { textContent: s.site }),
+      el('td', { className: s.allowed ? 'ok' : 'no', textContent: s.allowed ? 'Allowed' : 'Blocked' }), el('td', { textContent: s.count }))))]));
+  if (document.activeElement !== $('host')) $('host').value = S.host;
+}
+
+function fillList() {
+  const u = S.users.find((x) => x.id === $('who').value);
+  const l = (u && u.list) || S.list;
+  $('own').hidden = !u;
+  $('useOwn').checked = !!(u && u.list);
+  $('all').checked = l.mode === 'all';
+  $('ticks').replaceChildren(...S.presets.map((p) => el('label', {}, el('input', { type: 'checkbox', value: p.id, checked: l.presets.includes(p.id) }), p.name)));
+  $('custom').value = l.custom.join('\n');
+  toggle();
+}
+function toggle() {
+  $('editor').hidden = !$('own').hidden && !$('useOwn').checked;
+  $('limits').hidden = $('all').checked;
+  $('dirty').hidden = !dirty;
+}
+for (const id of ['useOwn', 'editor']) $(id).addEventListener('input', () => { dirty = true; toggle(); });
+$('who').onchange = () => { dirty = false; fillList(); };
+$('save').onclick = async () => {
+  const id = $('who').value;
+  const list = id && !$('useOwn').checked ? null : {
+    mode: $('all').checked ? 'all' : 'list',
+    presets: [...$('ticks').querySelectorAll('input:checked')].map((i) => i.value),
+    custom: $('custom').value.split(/[\s,]+/).filter(Boolean),
+  };
+  const was = dirty; dirty = false;
+  if (await call('setList', { id, list })) say('List saved'); else { dirty = was; toggle(); }
+};
+$('add').onsubmit = async (e) => { e.preventDefault(); if (await call('addUser', { name: $('name').value })) $('name').value = ''; };
+$('hostForm').onsubmit = async (e) => { e.preventDefault(); $('host').blur(); if (await call('setHost', { host: $('host').value })) say('Address saved'); };
+$('show').onchange = () => call('setShowSites', { on: $('show').checked });
+
+// ---------- downloads chart ----------
+let H = null, slots = [], picked = -1;
+const svg = (tag, at, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; return e; };
+const volume = (b) => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e5 ? (b / 1e6).toFixed(1) + ' MB' : b ? Math.max(1, Math.round(b / 1e3)) + ' KB' : '0 MB';
+async function loadHistory() {
+  if (!S || doorMode || document.hidden) return;
+  const r = await fetch('/api/history', { headers: { 'X-Panel': '1' } }).catch(() => null);
+  if (r && r.ok) { H = await r.json(); drawChart(); }
+}
+function makeSlots() {
+  const range = $('range').value, out = [], hour = 3600e3;
+  if (range === '24h') {
+    const last = Math.floor(Date.now() / hour);
+    for (let k = last - 23; k <= last; k++) {
+      const d = new Date(k * hour), hm = (x) => x.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      out.push({ keys: [k], axis: hm(d), title: d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + hm(d) + '–' + hm(new Date((k + 1) * hour)) });
+    }
+  } else {
+    const n = range === '7d' ? 7 : 30, now = new Date();
+    for (let i = n - 1; i >= 0; i--) {
+      const a = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), b = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i + 1), keys = [];
+      for (let k = Math.floor(a / hour); k < Math.floor(b / hour); k++) keys.push(k);
+      out.push({ keys, axis: a.toLocaleDateString([], n === 7 ? { weekday: 'short', day: 'numeric' } : { day: 'numeric', month: 'short' }), title: a.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) });
+    }
+  }
+  return out;
+}
+function drawChart() {
+  if (!H || !S) return;
+  const chosen = $('person').value;
+  if (document.activeElement !== $('person')) {
+    $('person').replaceChildren(el('option', { value: '', textContent: 'Everyone' }), ...S.users.map((u) => el('option', { value: u.id, textContent: u.name })));
+    $('person').value = S.users.some((u) => u.id === chosen) ? chosen : '';
+  }
+  const who = S.users.filter((u) => !$('person').value || u.id === $('person').value);
+  slots = makeSlots();
+  for (const s of slots) {
+    s.parts = who.map((u) => ({ u, v: s.keys.reduce((n, k) => n + ((H.hours[k] || {})[u.id] || [0])[0], 0) }));
+    s.sum = s.parts.reduce((n, p) => n + p.v, 0);
+  }
+  const all = slots.reduce((n, s) => n + s.sum, 0);
+  $('since').textContent = 'Recorded since ' + new Date(H.since).toLocaleString([], { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }) + '. Earlier use has no times, so it is not shown.';
+  $('total').textContent = volume(all);
+  $('totalNote').textContent = 'downloaded by ' + (who.length === 1 ? who[0].name : 'everyone') + ', ' + $('range').selectedOptions[0].textContent.toLowerCase();
+
+  const c = $('chart'), W = c.clientWidth || 600, height = 250, L = 56, T = 10, B = 26, plotH = height - T - B, step = (W - L) / slots.length;
+  c.setAttribute('viewBox', `0 0 ${W} ${height}`);
+  c.setAttribute('aria-label', `Downloads per ${$('range').value === '24h' ? 'hour' : 'day'}. Total ${volume(all)}. Use the arrow keys to read each one.`);
+  const max = Math.max(...slots.map((s) => s.sum), 1e6), unit = max >= 1e9 ? 1e9 : 1e6, name = unit === 1e9 ? ' GB' : ' MB';
+  const raw = max / unit / 4, mag = 10 ** Math.floor(Math.log10(raw)), tick = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((t) => t >= raw), top = Math.ceil(max / unit / tick - 1e-9) * tick;
+  const y = (v) => T + plotH * (1 - v / unit / top), nodes = [];
+  for (let t = 0; t <= top + tick / 2; t += tick) {
+    const yy = Math.round(y(t * unit)) + .5;
+    nodes.push(svg('line', { class: 'grid', x1: L, x2: W, y1: yy, y2: yy }), svg('text', { x: L - 8, y: yy + 4, 'text-anchor': 'end' }, String(+t.toFixed(3)) + (t ? name : '')));
+  }
+  const bar = Math.min(24, Math.max(3, step * .62)), every = Math.ceil(($('range').value === '30d' ? 56 : 52) / step);
+  slots.forEach((s, i) => {
+    const x = L + i * step, bx = x + (step - bar) / 2;
+    nodes.push(svg('rect', { class: 'band' + (i === picked ? ' on' : ''), x, y: T, width: step, height: plotH, 'data-i': i }));
+    const shown = s.parts.filter((p) => p.v > 0);
+    let base = 0;
+    shown.forEach((p, n) => {
+      const last = n === shown.length - 1, y1 = y(base), y0 = Math.min(y(base + p.v) + (last ? 0 : 2), y1 - 1), h = y1 - y0, r = last ? Math.min(4, h, bar / 2) : 0;
+      base += p.v;
+      nodes.push(svg('path', { 'pointer-events': 'none', fill: `var(--c${p.u.color})`, d: `M${bx},${y1}V${y0 + r}Q${bx},${y0} ${bx + r},${y0}H${bx + bar - r}Q${bx + bar},${y0} ${bx + bar},${y0 + r}V${y1}Z` }));
+    });
+    if ((slots.length - 1 - i) % every === 0) nodes.push(svg('text', { x: Math.min(x + step / 2, W - 20), y: height - 7, 'text-anchor': 'middle' }, s.axis));
+  });
+  if (!all) nodes.push(svg('text', { x: L + (W - L) / 2, y: T + plotH / 2, 'text-anchor': 'middle' }, 'No downloads recorded in this period yet'));
+  c.replaceChildren(...nodes);
+  $('legend').replaceChildren(...(who.length < 2 ? [] : who.map((u) => el('span', {}, el('i', { style: `background:var(--c${u.color})` }), u.name))));
+  $('table').replaceChildren(el('tr', {}, el('th', { textContent: 'Time' }), ...who.map((u) => el('th', { textContent: u.name })), ...(who.length > 1 ? [el('th', { textContent: 'Total' })] : [])),
+    ...[...slots].reverse().map((s) => el('tr', {}, el('td', { textContent: s.title }), ...s.parts.map((p) => el('td', { textContent: volume(p.v) })), ...(who.length > 1 ? [el('td', { textContent: volume(s.sum) })] : []))));
+  pick(picked);
+}
+function pick(i) {
+  picked = i;
+  $('chart').querySelectorAll('.band').forEach((b, n) => b.classList.toggle('on', n === i));
+  const s = slots[i];
+  $('tip').hidden = !s;
+  if (!s) return;
+  const used = s.parts.filter((p) => p.v > 0).reverse();
+  $('tip').replaceChildren(el('span', { className: 'dim', textContent: s.title }),
+    ...(used.length ? used : s.parts.length === 1 ? s.parts : []).map((p) => el('div', {}, el('i', { style: `background:var(--c${p.u.color})` }), el('b', { textContent: volume(p.v) }), p.u.name)),
+    ...(used.length === 1 || s.parts.length === 1 ? [] : [el('div', {}, el('i'), el('b', { textContent: volume(s.sum) }), 'Total')]));
+  const W = $('chart').clientWidth, step = (W - 56) / slots.length, mid = 56 + (i + .5) * step, w = $('tip').offsetWidth;
+  $('tip').style.left = Math.max(0, mid + step / 2 + 8 + w > W ? mid - step / 2 - 8 - w : mid + step / 2 + 8) + 'px';
+}
+$('chart').addEventListener('pointermove', (e) => { const n = Math.floor((e.offsetX - 56) / (($('chart').clientWidth - 56) / slots.length)); pick(slots[n] ? n : -1); });
+$('chart').addEventListener('pointerleave', () => pick(-1));
+$('chart').addEventListener('blur', () => pick(-1));
+$('chart').addEventListener('keydown', (e) => {
+  const go = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (go) { e.preventDefault(); pick(picked < 0 ? slots.length - 1 : Math.min(slots.length - 1, Math.max(0, picked + go))); } else if (e.key === 'Escape') pick(-1);
+});
+for (const id of ['range', 'person']) $(id).onchange = () => { picked = -1; $(id).blur(); drawChart(); };
+new ResizeObserver(() => drawChart()).observe($('plot'));
+setInterval(loadHistory, 15000);
+
+call('state').then(loadHistory); setInterval(() => call('state'), 4000);
+</script>
+</body>
+</html>

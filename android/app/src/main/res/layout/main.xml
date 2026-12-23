@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ground"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:paddingHorizontal="32dp"
+        android:textColor="@color/ink"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:minLines="3"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="12dp"
+        android:textColor="@color/soft"
+        android:textSize="17sp" />
+
+    <Button
+        android:id="@+id/main"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/round_button"
+        android:padding="20dp"
+        android:textAllCaps="false"
+        android:textColor="@color/on_button"
+        android:textSize="22sp" />
+
+    <Button
+        android:id="@+id/paste"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:minHeight="48dp"
+        android:text="@string/paste_new"
+        android:textAllCaps="false"
+        android:textColor="@color/ink"
+        android:textSize="16sp" />
+</LinearLayout>

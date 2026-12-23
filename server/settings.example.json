@@ -1,0 +1,6 @@
+{
+  "address": "myhome.example.com",
+  "sni": "www.example.com",
+  "homeGateway": "192.168.1.1",
+  "homeMac": "00-00-00-00-00-00"
+}

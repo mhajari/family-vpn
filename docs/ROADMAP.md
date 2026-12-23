@@ -3,8 +3,8 @@
 Tracking issue: #1. Each item links to its GitHub issue.
 
 ## v1.0: first shared version
-- [ ] Windows server and control panel that anyone can set up (#2)
-- [ ] Android app in English and Persian, built from source on GitHub (#3)
+- [x] Windows server and control panel that anyone can set up (#2)
+- [x] Android app in English and Persian, built from source on GitHub (#3)
 
 ## Next
 - [ ] Start the server with Windows automatically (#4)
